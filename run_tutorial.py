@@ -1,7 +1,8 @@
 # import opencor as oc
 import numpy as np
 import os
-from opencor_helper import SimulationHelper
+# from opencor_helper import SimulationHelper
+from Utilities.myokit_helper import SimulationHelper
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -13,7 +14,7 @@ file_path = os.path.join(working_dir, 'example_models/3compartment.cellml')
 # where you want your outputs to be saved
 output_file_path = "outputs"
 
-if not os.path.exists(output_file_path):
+if not os.path.exists(output_file_path): 
     os.makedirs(output_file_path)
 
 # time to run the simulation to reach steady state (to reach the time where you want to evaluate outputs)
@@ -22,11 +23,11 @@ pre_time = 20
 # Amount of simulation that you care about
 sim_time = 2
 
-# the output time step
+# the output time step 
 dt = 0.01
 
 # Choose parameter names that you want to vary
-param_names = ['heart/q_lv_init', 'venous_svc/C']
+param_names = ['parameters_global.q_lv_init', 'parameters.C_venous_svc']
 
 # choose the values of the initial guess for parameter identification
 param_vals_current = [1.8e-3, 1.1e-6]
@@ -34,7 +35,8 @@ param_vals_mins = [0.5e-3, 1e-6]
 param_vals_maxs = [2e-3  , 3e-6]
 param_vals_history = []
 
-output_names = ['aortic_root/u']
+# add _modlue to end of your component name to get the variable name for outputs, you can use sim_object.all_vars to get a list of all variable names in the model
+output_names = ['aortic_root_module.u']
 ground_truth = 12000
 
 # run param_id until your cost decreases below this value
@@ -44,6 +46,7 @@ max_iter = 100
 
 # this sets up the simulation object for your cellml model
 sim_object = SimulationHelper(file_path, dt, sim_time, solver_info={'MaximumStep':0.001, 'MaximumNumberOfSteps':500000}, pre_time=pre_time)
+# use sim_obeject.all_vars to get a list of all variable names in the model, which you can use for param_names and output_names
 
 def run_and_get_results(param_vals):
     sim_object.set_param_vals(param_names, param_vals)
@@ -56,7 +59,7 @@ def run_and_get_results(param_vals):
 
 def squared_cost(y, ground_truth):
     # simple squared percentage error cost function
-    cost = np.sum(((np.mean(outputs) - ground_truth)/ground_truth)**2)
+    cost = np.sum(((np.mean(y) - ground_truth)/ground_truth)**2)
     return cost
 
 ##!!!!! CREATE A NEW COST FUNCTION HERE
