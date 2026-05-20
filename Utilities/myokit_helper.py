@@ -1,10 +1,9 @@
 import os
 import copy
+import sys
 import numpy as np
 import myokit
 from myokit.formats import cellml as cellml_format
-# src_dir = os.path.join(os.path.dirname(__file__), '..')
-# sys.path.append(src_dir)
 import Utilities.libcellml_helper_funcs as cellml
 from Utilities.name_resolver import VariableNameResolver
 import xml.etree.ElementTree as ET
